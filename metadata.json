@@ -1,0 +1,6 @@
+{
+  "name": "FEDE: Operación Glow Up",
+  "description": "Simulación de vida en 30 días: tiempo, energía, trabajo, gym, vínculos y tu propia historia rumbo al reencuentro de la Promo 2016.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

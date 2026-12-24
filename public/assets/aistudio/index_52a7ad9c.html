@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#090d16">
+<meta name="mobile-web-app-capable" content="yes">
+<title>FEDE: OPERACIÓN GLOW UP — 30 DÍAS PARA EL REENCUENTRO (V6.2)</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="game-shell">
+
+  <!-- PANTALLA DE INICIO -->
+  <div id="title-screen" class="overlay-screen active">
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <span class="title-badge">PROMO 2016 • SIMULACIÓN DE VIDA V6.2</span>
+      <h1 class="main-logo">FEDE:<br>OPERACIÓN GLOW UP</h1>
+      <p class="sub-logo">30 días reales. Tiempo, energía, trabajo, gym y tu propia historia.</p>
+    </div>
+
+    <div id="title-fede-preview" style="width:195px; height:245px; display:flex; justify-content:center; align-items:center;"></div>
+
+    <div style="width:100%; display:flex; flex-direction:column; gap:8px;">
+      <button id="btn-start-new" class="main-btn" style="background:#fef08a; font-size:16px;">▶ COMENZAR NUEVA HISTORIA</button>
+      <button id="btn-continue-save" class="main-btn btn-secondary" style="display:none;">↻ CONTINUAR PARTIDA</button>
+      <p style="font-size:10.5px; color:#94a3b8; font-weight:700;">DÍA 01/30 • REENCUENTRO EN 30 DÍAS</p>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="milestone-toast">⭐ ¡NUEVO HITO DESBLOQUEADO!</div>
+
+  <!-- HUD SUPERIOR -->
+  <header id="hud">
+    <div class="hud-top-row">
+      <div class="day-badge">
+        <span id="hud-day-text">DÍA 01/30</span>
+        <span class="time-pill" id="hud-time-pill">☀️ 10:30</span>
+      </div>
+      <div class="money-pill" id="hud-money-pill">$180</div>
+      <div class="hud-actions">
+        <button class="hud-btn" id="btn-open-world" title="Mapa, Trabajos y Actividades">🧭 LUGARES</button>
+        <button class="hud-btn" id="btn-open-phone" title="Redes, mensajes y billetera" aria-label="Abrir teléfono">📱</button>
+        <button class="hud-btn" id="btn-open-wardrobe" title="Estilo e Inventario">👕</button>
+        <button class="hud-btn" id="btn-open-stats" title="Físico y Perfil">📊</button>
+        <button class="hud-btn" id="btn-open-menu" title="Opciones">⚙️</button>
+      </div>
+    </div>
+
+    <div class="hud-sub-row">
+      <div class="mini-meter">
+        <span>⚡ <strong id="hud-energy-val">65/79</strong></span>
+        <div class="mini-bar-bg">
+          <div class="mini-bar-fill" id="hud-energy-bar" style="width:82%; background:#22c55e;"></div>
+        </div>
+      </div>
+      <div class="mini-meter">
+        <span>💪 Músc. <strong id="hud-muscle-val">10</strong></span>
+        <div class="mini-bar-bg">
+          <div class="mini-bar-fill" id="hud-muscle-bar" style="width:10%; background:#f97316;"></div>
+        </div>
+      </div>
+      <div class="mini-meter">
+        <span>🕒 <strong id="hud-time-left">3h</strong></span>
+        <div class="mini-bar-bg">
+          <div class="mini-bar-fill" id="hud-time-bar" style="width:100%; background:#38bdf8;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glowup-container">
+      <div class="glowup-header">
+        <span>FEDE • GLOW UP: <strong id="hud-glow-pct">2%</strong></span>
+        <span class="glowup-stage-tag" id="hud-stage-label">ETAPA 1: MODO CUEVA</span>
+      </div>
+      <div class="glowup-bar-outer">
+        <div class="glowup-bar-fill" id="hud-glow-bar"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA CONTEXTUAL DEL MUNDO -->
+  <div id="world-context-bar">
+    <div class="ctx-loc-badge">
+      <span>📍</span>
+      <span id="ctx-location-name">Casa / Habitación</span>
+    </div>
+    <span class="ctx-status-pill ctx-status-story" id="ctx-mode-pill">EN ESCENA</span>
+  </div>
+
+  <!-- ÁREA CENTRAL DE ESCENA, NPCs PRESENTES Y FEDE -->
+  <main id="stage-area">
+    <div id="scene-bg-layer"></div>
+    <div id="npc-layer"></div>
+
+    <div id="speech-bubble">
+      <div class="speaker-tag" id="speaker-name">FEDE</div>
+      <div id="speech-text">...</div>
+    </div>
+
+    <div id="action-banner">⚡ EJECUTANDO ACCIÓN...</div>
+    <div id="home-action-stage"></div>
+    <div id="character-layer" class="anim-idle"></div>
+    <div id="fx-layer"></div>
+  </main>
+
+  <!-- PANEL INFERIOR -->
+  <section id="bottom-panel">
+    <div class="episode-header">
+      <h2 class="episode-title" id="ep-title">DÍA 1 — EL MENSAJE</h2>
+      <span class="phase-pill" id="ep-phase-badge">ESCENA</span>
+    </div>
+
+    <div class="narrative-box" id="ep-narrative">Cargando episodio...</div>
+
+    <div id="ep-controls-area"></div>
+  </section>
+
+  <!-- MODAL DE LUGARES, ACTIVIDADES, TRABAJO Y VÍNCULOS -->
+  <div id="world-modal" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" style="font-size:16.5px;" id="world-modal-title">🧭 ACTIVIDADES</h3>
+        <button class="hud-btn" onclick="closeModal('world-modal')">✕</button>
+      </div>
+
+      <div id="free-time-banner" style="background:#fef08a; border:2px solid #111827; border-radius:9px; padding:6px 8px; font-size:11px; font-weight:900; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <span id="free-time-banner-text">☀️ Mañana • Energía: 65/79</span>
+        <button class="mini-action-btn" id="btn-advance-slot-modal" style="background:#bae6fd;" onclick="advanceDaytimeSlot()">⏭️ Pasar turno</button>
+      </div>
+
+      <div class="tab-row">
+        <button class="tab-btn active" id="tab-loc-places" onclick="switchWorldTab('places')">🗺️ Ir a...</button>
+        <button class="tab-btn" id="tab-loc-activities" onclick="switchWorldTab('activities')">⚡ Aquí / Trabajar</button>
+        <button class="tab-btn" id="tab-loc-shop" onclick="switchWorldTab('shop')">🛒 Tienda</button>
+        <button class="tab-btn" id="tab-loc-npcs" onclick="switchWorldTab('npcs')">👥 Vínculos</button>
+      </div>
+
+      <div id="world-tab-content" style="display:flex; flex-direction:column; gap:7px;"></div>
+      <button class="main-btn btn-continue" onclick="closeModal('world-modal')">VOLVER</button>
+    </div>
+  </div>
+
+  <div id="phone-modal" class="overlay-screen" style="z-index:66; background:rgba(15,23,42,.88);" aria-label="Teléfono de Fede">
+    <div class="modal-card phone-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 class="comic-title" style="font-size:16px;">📱 FEDE PHONE</h3>
+        <button class="hud-btn" onclick="closePhone()" aria-label="Cerrar teléfono">✕</button>
+      </div>
+      <div id="phone-status-bar" style="display:flex;justify-content:space-between;background:#111827;color:#fff;border-radius:8px;padding:5px 8px;font-size:10px;font-weight:900;"></div>
+      <div id="phone-app-content" class="phone-app-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL DE EVENTO CONTEXTUAL INTERRUPTOR -->
+  <div id="event-modal" class="overlay-screen" style="z-index: 72;">
+    <div class="event-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="title-badge" style="background:#0284c7;" id="ev-badge">ACONTECIMIENTO</span>
+        <span style="font-size:11px; font-weight:900; color:#475569;" id="ev-loc-tag">📍 Gimnasio</span>
+      </div>
+      <h3 class="comic-title" style="font-size:18px; color:#111827;" id="ev-title">¿FEDE? ¿SOS VOS?</h3>
+      <div id="ev-visual-box" style="display:flex; justify-content:center; align-items:center; gap:12px; background:#f8fafc; border:2.5px solid #111827; border-radius:12px; padding:8px;"></div>
+      <div id="ev-story-text" style="font-size:12.5px; line-height:1.4; font-weight:700; color:#1e293b; background:#fff; border:2px solid #111827; border-radius:10px; padding:9px; white-space:pre-line;"></div>
+      <div id="ev-choices-box" style="display:flex; flex-direction:column; gap:7px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL VESTIDOR, ESTILO Y CUARTO -->
+  <div id="wardrobe-modal" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" style="font-size:17px;">👕 ESTILO Y 🏠 CUARTO</h3>
+        <button class="hud-btn" onclick="closeModal('wardrobe-modal')">✕</button>
+      </div>
+      <div class="tab-row">
+        <button class="tab-btn active" id="tab-wardrobe-style" onclick="switchWardrobeTab('style')">👕 Ropa y Estilo</button>
+        <button class="tab-btn" id="tab-wardrobe-room" onclick="switchWardrobeTab('room')">🏠 Cuarto (Slots)</button>
+      </div>
+      <div id="wardrobe-style-panel" style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; gap:10px; align-items:center; background:#f8fafc; border:2px solid var(--border-ink); border-radius:12px; padding:8px;">
+          <div id="wardrobe-fede-preview" style="width:115px; height:155px; flex-shrink:0;"></div>
+          <div style="font-size:11.5px; font-weight:800; display:flex; flex-direction:column; gap:4px; flex:1;">
+            <div>Físico: <strong id="w-style-label">HEAVY</strong></div>
+            <div>Gafas: <button class="mini-action-btn" onclick="toggleGlasses()">Alternar Gafas</button></div>
+            <div>Cuarto: <strong id="w-room-label">Caos</strong></div>
+            <div>Horario Gym: <strong id="w-gym-shift">Tarde</strong></div>
+          </div>
+        </div>
+        <div id="wardrobe-items-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+      <div id="wardrobe-room-panel" style="display:none; flex-direction:column; gap:8px;"></div>
+      <button class="main-btn btn-continue" onclick="closeModal('wardrobe-modal')">LISTO</button>
+    </div>
+  </div>
+
+  <!-- MODAL MINIJUEGO / LLAMADA / CHARLA -->
+  <div id="minigame-modal" class="overlay-screen" style="z-index: 68;">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" style="font-size:17px;" id="mg-title">🎮 ACTIVIDAD</h3>
+        <button class="hud-btn" onclick="closeMinigame()">✕</button>
+      </div>
+      <div id="mg-body" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ESTADÍSTICAS Y FÍSICO -->
+  <div id="stats-modal" class="overlay-screen">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 class="comic-title" style="font-size:18px;">📊 ESTADO REAL DE FEDE</h3>
+        <button class="hud-btn" onclick="closeModal('stats-modal')">✕</button>
+      </div>
+      <div id="stats-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <div id="physique-summary" style="background:#f1f5f9; border:2px solid var(--border-ink); border-radius:10px; padding:8px; font-size:11px; font-weight:800; line-height:1.4;"></div>
+      <button class="main-btn btn-continue" onclick="closeModal('stats-modal')">VOLVER</button>
+    </div>
+  </div>
+
+  <!-- MODAL MENÚ -->
+  <div id="menu-modal" class="overlay-screen">
+    <div class="modal-card">
+      <h3 class="comic-title" style="font-size:18px;">⚙️ OPCIONES Y GUARDADO</h3>
+      <p style="font-size:12px; font-weight:700; color:#475569;">Partida guardada automáticamente. Tus decisiones, energía máxima por resistencia, trabajos, horarios y memorias quedan registradas.</p>
+      <div id="debug-tools-slot"></div>
+      <button class="main-btn" style="background:#ef4444; color:#fff;" onclick="openResetConfirmModal()">🗑️ REINICIAR CAMPAÑA (DÍA 1)</button>
+      <button class="main-btn btn-continue" onclick="closeModal('menu-modal')">CERRAR</button>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN DE REINICIO -->
+  <div id="confirm-reset-modal" class="overlay-screen" style="z-index: 85;">
+    <div class="modal-card">
+      <h3 class="comic-title" style="font-size:17px;">⚠️ ¿REINICIAR HISTORIA?</h3>
+      <p style="font-size:12.5px; font-weight:700; color:#334155;">Se borrará todo el progreso actual y volverás al Día 1 en tu habitación.</p>
+      <div style="display:flex; gap:8px;">
+        <button class="main-btn" style="background:#ef4444; color:#fff;" onclick="resetGameDirect()">SÍ, REINICIAR</button>
+        <button class="main-btn btn-continue" onclick="closeModal('confirm-reset-modal')">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CINEMÁTICA WHATSAPP INTERACTIVA -->
+  <div id="whatsapp-cinematic" class="overlay-screen" style="z-index: 75;">
+    <div class="wa-phone">
+      <div class="wa-header">
+        <span style="font-size:17px;">💬</span>
+        <div>
+          <div id="wa-group-title">PROMO 2016 🔥🍻</div>
+          <div id="wa-group-sub" style="font-size:10px; opacity:0.85; font-weight:600;">En línea</div>
+        </div>
+      </div>
+      <div class="wa-chat" id="wa-messages-box"></div>
+      <div class="wa-reply-box" id="wa-reply-box" style="display:none;"></div>
+    </div>
+    <button class="main-btn" id="wa-next-btn" style="max-width:375px; margin-top:12px; background:#fef08a; display:none;">CONTINUAR ▶</button>
+  </div>
+
+  <!-- PANTALLA NEGRA IMPACTO -->
+  <div id="blackout-cinematic" class="overlay-screen">
+    <div class="impact-text" id="blackout-text">NO PUEDE SER.</div>
+    <p id="blackout-sub" style="color:#94a3b8; font-weight:800; margin-top:8px; font-size:13.5px;"></p>
+  </div>
+
+  <div id="sleep-cinematic" class="overlay-screen" aria-live="polite">
+    <div class="sleep-cinematic-scene" aria-hidden="true">
+      <div class="sleep-window">
+        <span class="sleep-moon">☾</span>
+        <span class="sleep-sun">☀</span>
+        <span class="sleep-star">✦</span>
+        <span class="sleep-star">✦</span>
+      </div>
+      <div class="sleep-bed">
+        <div class="sleep-pillow"></div>
+        <div id="sleep-cinematic-fede"></div>
+        <div class="sleep-blanket"></div>
+      </div>
+      <div class="sleep-zzz">Zzz</div>
+    </div>
+    <h2 id="sleep-cinematic-title">LA NOCHE TERMINA</h2>
+    <p id="sleep-cinematic-caption">Fede se acomoda para descansar.</p>
+  </div>
+
+  <!-- COMPARACIÓN ANTES / AHORA -->
+  <div id="compare-cinematic" class="overlay-screen">
+    <div class="modal-card">
+      <h3 class="comic-title" style="font-size:18px; text-align:center;" id="compare-title">⚡ EVOLUCIÓN DE FEDE</h3>
+      <div class="compare-grid">
+        <div class="compare-card">
+          <span class="compare-tag" style="background:#ef4444;">DÍA 01 • INICIO</span>
+          <div id="compare-before-svg" style="height:175px; display:flex; justify-content:center; align-items:flex-end;"></div>
+        </div>
+        <div class="compare-card">
+          <span class="compare-tag" style="background:#10b981;" id="compare-after-label">HOY</span>
+          <div id="compare-after-svg" style="height:175px; display:flex; justify-content:center; align-items:flex-end;"></div>
+        </div>
+      </div>
+      <p id="compare-summary" style="font-size:12px; font-weight:800; text-align:center; color:#1e293b;"></p>
+      <button class="main-btn btn-continue" id="compare-close-btn">¡SEGUIR ADELANTE! ▶</button>
+    </div>
+  </div>
+
+  <!-- FINAL DEL JUEGO -->
+  <div id="ending-screen" class="overlay-screen" style="overflow-y:auto;">
+    <div class="modal-card" style="gap:9px;">
+      <div style="text-align:center;">
+        <span class="title-badge" id="ending-badge">FINAL DESBLOQUEADO</span>
+        <h2 class="comic-title" style="font-size:20px; margin-top:5px;" id="ending-title">EL VERDADERO GLOW UP</h2>
+        <div id="ending-cami-badge" class="ending-romance-pill" style="margin-top:5px;"></div>
+      </div>
+
+      <div class="compare-grid">
+        <div class="compare-card">
+          <span class="compare-tag" style="background:#ef4444;">DÍA 01 • INICIO</span>
+          <div id="ending-before-svg" style="height:155px; display:flex; justify-content:center; align-items:flex-end;"></div>
+        </div>
+        <div class="compare-card">
+          <span class="compare-tag" style="background:#10b981;">DÍA 30 • HOY</span>
+          <div id="ending-fede-svg" style="height:155px; display:flex; justify-content:center; align-items:flex-end;"></div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-around; background:#fef08a; border:2px solid var(--border-ink); border-radius:9px; padding:5px; font-weight:900; font-size:11px;">
+        <span>GLOW UP: <strong id="end-glow">0%</strong></span>
+        <span>MÚSCULO: <strong id="end-mus">0</strong></span>
+        <span>CAMI: <strong id="end-cami">0</strong></span>
+      </div>
+
+      <div id="ending-badges-row" class="ending-stamps-row"></div>
+
+      <p id="ending-story" style="font-size:11.8px; line-height:1.42; font-weight:700; color:#1e293b; white-space:pre-line;"></p>
+      <button class="main-btn btn-secondary" onclick="resetGameDirect()">🔄 JUGAR OTRA VEZ</button>
+    </div>
+  </div>
+
+</div>
+<script src="js/state.js"></script>
+<script src="js/data.js"></script>
+<script src="js/svg.js"></script>
+<script src="js/conversations.js"></script>
+<script src="js/conversations2.js"></script>
+<script src="js/conversations3.js"></script>
+<script src="js/conversations4.js"></script>
+<script src="js/group-topics1.js"></script>
+<script src="js/group-topics2.js"></script>
+<script src="js/group-topics3.js"></script>
+<script src="js/privados-arcs1.js"></script>
+<script src="js/privados-arcs2.js"></script>
+<script src="js/privados-arcs3.js"></script>
+<script src="js/privados-arcs4.js"></script>
+<script src="js/privados-live.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/gameplay.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
